@@ -58,11 +58,11 @@
 
             <div class="module-section provider-card">
               <div class="provider-heading">
-                <span class="field-title">MiniMax API</span>
-                <p>AI 分析时，expression 和 sentence 会发送给 MiniMax；音频也复用同一个 Key。</p>
+              <span class="field-title">MiniMax API 配置</span>
+              <p>AI 分析时，单词或词组（expression）和原句（sentence）会发送给 MiniMax；音频也复用同一个密钥。</p>
               </div>
 
-              <label for="minimaxApiKey">API Key</label>
+              <label for="minimaxApiKey">API 密钥</label>
               <div class="secret-row">
                 <input id="minimaxApiKey" type="password" autocomplete="off" placeholder="在本机输入，不要粘贴到聊天中">
                 <button id="toggleApiKey" class="secondary-button compact-button" type="button">显示</button>
@@ -73,7 +73,7 @@
                   <input id="rememberApiKey" type="checkbox">
                   <span>保存在本机扩展存储中</span>
                 </label>
-                <button id="saveMinimaxSettings" class="secondary-button" type="button">保存 Key</button>
+                <button id="saveMinimaxSettings" class="secondary-button" type="button">保存密钥</button>
               </div>
               <p id="minimaxStatus" class="provider-status" aria-live="polite"></p>
             </div>
@@ -87,17 +87,17 @@
           </div>
 
           <div class="module-section">
-            <label for="expression">Expression</label>
+            <label for="expression">单词或词组</label>
             <textarea id="expression" rows="2" required placeholder="选中的单词或 chunk"></textarea>
 
             <div class="segmented-control" aria-label="Expression 类型">
               <input type="radio" id="typeVocabulary" name="expressionType" value="vocabulary" checked>
-              <label for="typeVocabulary">Vocabulary</label>
+              <label for="typeVocabulary">单词</label>
               <input type="radio" id="typeChunk" name="expressionType" value="chunk">
-              <label for="typeChunk">Chunk</label>
+              <label for="typeChunk">词组</label>
             </div>
 
-            <label for="sentence">Sentence</label>
+            <label for="sentence">原句</label>
             <textarea id="sentence" rows="4" required placeholder="包含 expression 的文中原句"></textarea>
           </div>
         </section>
@@ -108,7 +108,14 @@
               <span class="module-index">03</span>
               <h2>制卡</h2>
             </div>
-            <button id="analyzeContext" class="text-button" type="button">生成内容</button>
+            <div class="creation-actions">
+              <div id="analysisTimer" class="race-timer" aria-label="生成计时" hidden>
+                <span class="race-timer-dot" aria-hidden="true"></span>
+                <output id="analysisTimerValue">0.0</output>
+                <span class="race-timer-unit">秒</span>
+              </div>
+              <button id="analyzeContext" class="text-button" type="button">生成内容</button>
+            </div>
           </div>
 
           <div id="analysisPending" class="generation-placeholder">
@@ -122,26 +129,38 @@
 
           <div id="analysisResults" hidden>
             <section class="module-section analysis-card">
-              <label for="partOfSpeech">当前词性／表达类型</label>
-              <input id="partOfSpeech" required disabled placeholder="例如 verb、phrasal verb、collocation">
+              <div class="analysis-fields">
+                <div class="result-field">
+                  <label for="partOfSpeech">当前词性／表达类型</label>
+                  <input id="partOfSpeech" required disabled placeholder="例如 verb、phrasal verb、collocation">
+                </div>
 
-              <label for="meaningEn">Meaning in context · English</label>
-              <textarea id="meaningEn" rows="3" required disabled placeholder="AI 只解释 expression 在当前句子中的含义"></textarea>
+                <div class="result-field">
+                  <label for="meaningEn">当前语境释义 · 英文</label>
+                  <textarea id="meaningEn" rows="3" required disabled placeholder="AI 只解释 expression 在当前句子中的含义"></textarea>
+                </div>
 
-              <label for="meaningZh">Meaning in context · 中文</label>
-              <textarea id="meaningZh" rows="3" required disabled placeholder="与英文解释对应的简洁中文释义"></textarea>
+                <div class="result-field">
+                  <label for="meaningZh">当前语境释义 · 中文</label>
+                  <textarea id="meaningZh" rows="3" required disabled placeholder="与英文解释对应的简洁中文释义"></textarea>
+                </div>
 
-              <label for="ieltsStructure">IELTS structure <span class="optional-label">可选</span></label>
-              <textarea id="ieltsStructure" rows="3" disabled placeholder="只记录真正值得注意的雅思常见结构"></textarea>
+                <div class="result-field">
+                  <label for="ieltsStructure">IELTS 句型结构 <span class="optional-label">可选</span></label>
+                  <textarea id="ieltsStructure" rows="3" disabled placeholder="只记录真正值得注意的雅思常见结构"></textarea>
+                </div>
 
-              <label for="grammarNoteEn">Grammar note · English</label>
-              <textarea id="grammarNoteEn" rows="3" required disabled placeholder="一到两句简单英文语法说明"></textarea>
+                <div class="result-field">
+                  <label for="grammarNoteEn">语法说明 · 英文</label>
+                  <textarea id="grammarNoteEn" rows="3" required disabled placeholder="一到两句简单英文语法说明"></textarea>
+                </div>
+              </div>
             </section>
 
             <section class="module-section audio-card">
               <div class="audio-title-row">
                 <div>
-                  <span class="field-title">Sentence audio</span>
+                  <span class="field-title">原句音频</span>
                   <p>由 MiniMax 生成 MP3，添加卡片时保存到 Anki 媒体库。</p>
                 </div>
                 <label class="switch-label" for="audioEnabled">

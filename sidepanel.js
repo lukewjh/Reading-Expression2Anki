@@ -47,6 +47,8 @@ const elements = {
   partOfSpeech: document.querySelector("#partOfSpeech"),
   analyzeContext: document.querySelector("#analyzeContext"),
   analysisStatus: document.querySelector("#analysisStatus"),
+  analysisTimer: document.querySelector("#analysisTimer"),
+  analysisTimerValue: document.querySelector("#analysisTimerValue"),
   analysisPending: document.querySelector("#analysisPending"),
   analysisResults: document.querySelector("#analysisResults"),
   meaningEn: document.querySelector("#meaningEn"),
@@ -80,6 +82,8 @@ const elements = {
 let pendingNote = null;
 let ankiReady = false;
 let analysisRequestId = 0;
+let analysisTimerIntervalId = null;
+let analysisTimerStartedAt = 0;
 let generatedAudio = null;
 
 initialize();
@@ -258,6 +262,7 @@ async function loadPendingCapture() {
 
 async function applyCapture(capture) {
   invalidateGeneratedAudio();
+  stopAnalysisTimer();
   analysisRequestId += 1;
   elements.expression.value = capture.expression || "";
   elements.sentence.value = capture.sentence || "";
@@ -378,6 +383,7 @@ async function analyzeContext() {
 
   const requestId = ++analysisRequestId;
   elements.analyzeContext.disabled = true;
+  startAnalysisTimer();
   setAnalysisStatus("正在分析当前语境中的含义、IELTS 结构和语法…");
 
   try {
@@ -453,6 +459,7 @@ async function analyzeContext() {
     }
   } finally {
     if (requestId === analysisRequestId) {
+      stopAnalysisTimer();
       elements.analyzeContext.disabled = false;
     }
   }
@@ -482,6 +489,7 @@ function setAnalysisResultsVisible(isVisible) {
 }
 
 function markAnalysisStale() {
+  stopAnalysisTimer();
   analysisRequestId += 1;
   elements.analyzeContext.disabled = false;
   if (
@@ -493,6 +501,30 @@ function markAnalysisStale() {
   ) {
     setAnalysisStatus("Expression 或 sentence 已变化，请重新分析当前用法。", true);
   }
+}
+
+function startAnalysisTimer() {
+  stopAnalysisTimer();
+  analysisTimerStartedAt = performance.now();
+  elements.analysisTimerValue.value = "0.0";
+  elements.analysisTimerValue.textContent = "0.0";
+  elements.analysisTimer.hidden = false;
+  analysisTimerIntervalId = setInterval(updateAnalysisTimer, 100);
+}
+
+function updateAnalysisTimer() {
+  const elapsedSeconds = (performance.now() - analysisTimerStartedAt) / 1000;
+  const displayValue = elapsedSeconds.toFixed(1);
+  elements.analysisTimerValue.value = displayValue;
+  elements.analysisTimerValue.textContent = displayValue;
+}
+
+function stopAnalysisTimer() {
+  if (analysisTimerIntervalId !== null) {
+    clearInterval(analysisTimerIntervalId);
+    analysisTimerIntervalId = null;
+  }
+  elements.analysisTimer.hidden = true;
 }
 
 async function handleSubmit(event) {

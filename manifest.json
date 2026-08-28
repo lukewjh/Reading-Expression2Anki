@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Reading Expression to Anki",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Create AI-assisted contextual English Anki notes from selected browser text.",
   "minimum_chrome_version": "114",
   "permissions": [
