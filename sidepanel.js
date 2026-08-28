@@ -36,6 +36,8 @@ const elements = {
   form: document.querySelector("#noteForm"),
   connectionBanner: document.querySelector("#connectionBanner"),
   refreshAnki: document.querySelector("#refreshAnki"),
+  toggleConfig: document.querySelector("#toggleConfig"),
+  configContent: document.querySelector("#configContent"),
   deckName: document.querySelector("#deckName"),
   modelName: document.querySelector("#modelName"),
   fieldWarning: document.querySelector("#fieldWarning"),
@@ -45,6 +47,8 @@ const elements = {
   partOfSpeech: document.querySelector("#partOfSpeech"),
   analyzeContext: document.querySelector("#analyzeContext"),
   analysisStatus: document.querySelector("#analysisStatus"),
+  analysisPending: document.querySelector("#analysisPending"),
+  analysisResults: document.querySelector("#analysisResults"),
   meaningEn: document.querySelector("#meaningEn"),
   meaningZh: document.querySelector("#meaningZh"),
   ieltsStructure: document.querySelector("#ieltsStructure"),
@@ -82,12 +86,14 @@ initialize();
 
 async function initialize() {
   bindEvents();
+  setAnalysisResultsVisible(false);
   await loadAudioSettings();
   await Promise.all([loadPendingCapture(), connectToAnki()]);
 }
 
 function bindEvents() {
   elements.refreshAnki.addEventListener("click", connectToAnki);
+  elements.toggleConfig.addEventListener("click", toggleConfigVisibility);
   elements.analyzeContext.addEventListener("click", analyzeContext);
   elements.expression.addEventListener("input", () => {
     setExpressionType(inferExpressionType(elements.expression.value));
@@ -155,6 +161,13 @@ function bindEvents() {
       applyCapture(changes.pendingCapture.newValue);
     }
   });
+}
+
+function toggleConfigVisibility() {
+  const shouldExpand = elements.configContent.hidden;
+  elements.configContent.hidden = !shouldExpand;
+  elements.toggleConfig.textContent = shouldExpand ? "收起" : "展开";
+  elements.toggleConfig.setAttribute("aria-expanded", String(shouldExpand));
 }
 
 async function loadAudioSettings() {
@@ -249,9 +262,10 @@ async function applyCapture(capture) {
   elements.expression.value = capture.expression || "";
   elements.sentence.value = capture.sentence || "";
   clearAnalysisFields();
+  setAnalysisResultsVisible(false);
   setSubmitStatus("");
   setExpressionType(inferExpressionType(capture.expression));
-  setAnalysisStatus("确认 expression 和 sentence 后，点击“分析当前用法”。");
+  setAnalysisStatus("确认 expression 和 sentence 后，点击“生成内容”。");
 }
 
 async function connectToAnki() {
@@ -427,6 +441,7 @@ async function analyzeContext() {
     elements.meaningZh.value = analysis.meaning_zh;
     elements.ieltsStructure.value = analysis.ielts_structure;
     elements.grammarNoteEn.value = analysis.grammar_note_en;
+    setAnalysisResultsVisible(true);
     setAnalysisStatus(
       analysis.ielts_structure
         ? "分析完成，已找到值得记录的 IELTS 结构。请确认后添加到 Anki。"
@@ -449,6 +464,21 @@ function clearAnalysisFields() {
   elements.meaningZh.value = "";
   elements.ieltsStructure.value = "";
   elements.grammarNoteEn.value = "";
+}
+
+function setAnalysisResultsVisible(isVisible) {
+  elements.analysisPending.hidden = isVisible;
+  elements.analysisResults.hidden = !isVisible;
+
+  for (const control of elements.analysisResults.querySelectorAll(
+    "input, select, textarea, button"
+  )) {
+    control.disabled = !isVisible;
+  }
+
+  if (isVisible) {
+    updateAudioControlsVisibility();
+  }
 }
 
 function markAnalysisStale() {

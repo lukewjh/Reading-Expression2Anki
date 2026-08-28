@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>添加到 Anki</title>
+    <title>快速添加到 ANKI</title>
     <link rel="stylesheet" href="sidepanel.css">
   </head>
   <body>
@@ -11,157 +11,191 @@
       <header class="panel-header">
         <div>
           <p class="eyebrow">READING CAPTURE</p>
-          <h1>添加到 Anki</h1>
+          <h1>快速添加到 ANKI</h1>
         </div>
         <button id="refreshAnki" class="icon-button" type="button" title="重新连接 Anki">↻</button>
       </header>
 
-      <section id="connectionBanner" class="banner banner-pending" aria-live="polite">
-        正在连接 Anki…
-      </section>
-
       <form id="noteForm">
-        <section class="card settings-card">
-          <div class="field-row">
-            <label for="deckName">卡组</label>
-            <select id="deckName" required></select>
-          </div>
-          <div class="field-row">
-            <label for="modelName">笔记类型</label>
-            <select id="modelName" required></select>
-          </div>
-          <label class="sync-option" for="syncAfterAdd">
-            <input id="syncAfterAdd" type="checkbox" checked>
-            <span>
-              <strong>添加后自动同步 AnkiWeb</strong>
-              <small>卡片和音频保存完成后立即同步</small>
-            </span>
-          </label>
-          <p id="fieldWarning" class="field-warning" hidden></p>
-        </section>
-
-        <section class="card">
-          <label for="expression">Expression</label>
-          <textarea id="expression" rows="2" required placeholder="选中的单词或 chunk"></textarea>
-
-          <div class="segmented-control" aria-label="Expression 类型">
-            <input type="radio" id="typeVocabulary" name="expressionType" value="vocabulary" checked>
-            <label for="typeVocabulary">Vocabulary</label>
-            <input type="radio" id="typeChunk" name="expressionType" value="chunk">
-            <label for="typeChunk">Chunk</label>
-          </div>
-
-          <label for="sentence">Sentence</label>
-          <textarea id="sentence" rows="4" required placeholder="包含 expression 的文中原句"></textarea>
-        </section>
-
-        <section class="card provider-card">
-          <div class="provider-heading">
+        <section class="workflow-module settings-module">
+          <div class="module-heading">
             <div>
-              <span class="field-title">MiniMax API</span>
-              <p>AI 分析时，expression 和 sentence 会发送给 MiniMax；音频也复用同一个 Key。</p>
+              <span class="module-index">01</span>
+              <h2>配置</h2>
             </div>
+            <button
+              id="toggleConfig"
+              class="module-toggle"
+              type="button"
+              aria-expanded="true"
+              aria-controls="configContent"
+            >收起</button>
           </div>
 
-          <label for="minimaxApiKey">API Key</label>
-          <div class="secret-row">
-            <input id="minimaxApiKey" type="password" autocomplete="off" placeholder="在本机输入，不要粘贴到聊天中">
-            <button id="toggleApiKey" class="secondary-button compact-button" type="button">显示</button>
-          </div>
+          <div id="configContent">
+            <section id="connectionBanner" class="banner banner-pending" aria-live="polite">
+              正在连接 Anki…
+            </section>
 
-          <div class="provider-actions">
-            <label class="remember-key" for="rememberApiKey">
-              <input id="rememberApiKey" type="checkbox">
-              <span>保存在本机扩展存储中</span>
-            </label>
-            <button id="saveMinimaxSettings" class="secondary-button" type="button">保存 Key</button>
-          </div>
-          <p id="minimaxStatus" class="provider-status" aria-live="polite"></p>
-        </section>
-
-        <section class="card analysis-card">
-          <div class="section-heading">
-            <div>
-              <span class="step-number">1</span>
-              <span class="field-title">AI 语境分析</span>
-            </div>
-            <button id="analyzeContext" class="text-button" type="button">分析当前用法</button>
-          </div>
-
-          <div id="analysisStatus" class="muted-text">确认 expression 和 sentence 后开始分析。</div>
-
-          <label for="partOfSpeech">当前词性／表达类型</label>
-          <input id="partOfSpeech" required placeholder="例如 verb、phrasal verb、collocation">
-
-          <label for="meaningEn">Meaning in context · English</label>
-          <textarea id="meaningEn" rows="3" required placeholder="AI 只解释 expression 在当前句子中的含义"></textarea>
-
-          <label for="meaningZh">Meaning in context · 中文</label>
-          <textarea id="meaningZh" rows="3" required placeholder="与英文解释对应的简洁中文释义"></textarea>
-
-          <label for="ieltsStructure">IELTS structure <span class="optional-label">可选</span></label>
-          <textarea id="ieltsStructure" rows="3" placeholder="只记录真正值得注意的雅思常见结构"></textarea>
-
-          <label for="grammarNoteEn">Grammar note · English</label>
-          <textarea id="grammarNoteEn" rows="3" required placeholder="一到两句简单英文语法说明"></textarea>
-        </section>
-
-        <section class="card audio-card">
-          <div class="audio-title-row">
-            <div>
-              <span class="field-title">Sentence audio</span>
-              <p>由 MiniMax 生成 MP3，添加卡片时保存到 Anki 媒体库。</p>
-            </div>
-            <label class="switch-label" for="audioEnabled">
-              <input id="audioEnabled" type="checkbox">
-              <span>启用</span>
-            </label>
-          </div>
-
-          <div id="audioControls" class="audio-controls" hidden>
-            <div class="privacy-notice">
-              启用后，sentence 会发送给 MiniMax 生成语音。
-            </div>
-
-            <div class="audio-grid">
-              <div>
-                <label for="audioModel">模型</label>
-                <select id="audioModel">
-                  <option value="speech-2.8-hd">Speech 2.8 HD</option>
-                  <option value="speech-2.8-turbo">Speech 2.8 Turbo</option>
-                </select>
+            <div class="module-section settings-card">
+              <div class="field-row">
+                <label for="deckName">卡组</label>
+                <select id="deckName" required></select>
               </div>
-              <div>
-                <label for="audioVoice">英文音色</label>
-                <select id="audioVoice">
-                  <option value="English_Graceful_Lady">Graceful Lady</option>
-                  <option value="English_Trustworthy_Man">Trustworthy Man</option>
-                  <option value="English_Diligent_Man">Diligent Man</option>
-                  <option value="English_Gentle-voiced_man">Gentle-voiced Man</option>
-                </select>
+              <div class="field-row">
+                <label for="modelName">笔记类型</label>
+                <select id="modelName" required></select>
               </div>
+              <label class="sync-option" for="syncAfterAdd">
+                <input id="syncAfterAdd" type="checkbox" checked>
+                <span>
+                  <strong>添加后自动同步 AnkiWeb</strong>
+                  <small>卡片和音频保存完成后立即同步</small>
+                </span>
+              </label>
+              <p id="fieldWarning" class="field-warning" hidden></p>
             </div>
 
-            <div class="speed-row">
-              <label for="audioSpeed">语速 <output id="audioSpeedValue">0.90×</output></label>
-              <input id="audioSpeed" type="range" min="0.5" max="1.2" step="0.05" value="0.9">
-            </div>
+            <div class="module-section provider-card">
+              <div class="provider-heading">
+                <span class="field-title">MiniMax API</span>
+                <p>AI 分析时，expression 和 sentence 会发送给 MiniMax；音频也复用同一个 Key。</p>
+              </div>
 
-            <div class="audio-actions">
-              <button id="saveAudioSettings" class="secondary-button" type="button">保存设置</button>
-              <button id="generateAudioPreview" class="text-button preview-button" type="button">生成试听</button>
-            </div>
+              <label for="minimaxApiKey">API Key</label>
+              <div class="secret-row">
+                <input id="minimaxApiKey" type="password" autocomplete="off" placeholder="在本机输入，不要粘贴到聊天中">
+                <button id="toggleApiKey" class="secondary-button compact-button" type="button">显示</button>
+              </div>
 
-            <audio id="audioPreview" controls hidden></audio>
-            <p id="audioStatus" class="audio-status" aria-live="polite"></p>
+              <div class="provider-actions">
+                <label class="remember-key" for="rememberApiKey">
+                  <input id="rememberApiKey" type="checkbox">
+                  <span>保存在本机扩展存储中</span>
+                </label>
+                <button id="saveMinimaxSettings" class="secondary-button" type="button">保存 Key</button>
+              </div>
+              <p id="minimaxStatus" class="provider-status" aria-live="polite"></p>
+            </div>
           </div>
         </section>
 
-        <button id="submitNote" class="primary-button" type="submit">添加到 Anki</button>
-        <p id="submitStatus" class="submit-status" aria-live="polite"></p>
-        <button id="retrySync" class="secondary-button retry-sync-button" type="button" hidden>
-          重新同步 AnkiWeb
-        </button>
+        <section class="workflow-module input-module">
+          <div class="module-heading">
+            <span class="module-index">02</span>
+            <h2>输入</h2>
+          </div>
+
+          <div class="module-section">
+            <label for="expression">Expression</label>
+            <textarea id="expression" rows="2" required placeholder="选中的单词或 chunk"></textarea>
+
+            <div class="segmented-control" aria-label="Expression 类型">
+              <input type="radio" id="typeVocabulary" name="expressionType" value="vocabulary" checked>
+              <label for="typeVocabulary">Vocabulary</label>
+              <input type="radio" id="typeChunk" name="expressionType" value="chunk">
+              <label for="typeChunk">Chunk</label>
+            </div>
+
+            <label for="sentence">Sentence</label>
+            <textarea id="sentence" rows="4" required placeholder="包含 expression 的文中原句"></textarea>
+          </div>
+        </section>
+
+        <section class="workflow-module creation-module">
+          <div class="module-heading creation-heading">
+            <div>
+              <span class="module-index">03</span>
+              <h2>制卡</h2>
+            </div>
+            <button id="analyzeContext" class="text-button" type="button">生成内容</button>
+          </div>
+
+          <div id="analysisPending" class="generation-placeholder">
+            <span class="generation-state">待生成</span>
+            <p>确认输入内容后，生成当前语境中的释义、结构与语法说明。</p>
+          </div>
+
+          <div id="analysisStatus" class="analysis-status muted-text" aria-live="polite">
+            确认 expression 和 sentence 后开始生成。
+          </div>
+
+          <div id="analysisResults" hidden>
+            <section class="module-section analysis-card">
+              <label for="partOfSpeech">当前词性／表达类型</label>
+              <input id="partOfSpeech" required disabled placeholder="例如 verb、phrasal verb、collocation">
+
+              <label for="meaningEn">Meaning in context · English</label>
+              <textarea id="meaningEn" rows="3" required disabled placeholder="AI 只解释 expression 在当前句子中的含义"></textarea>
+
+              <label for="meaningZh">Meaning in context · 中文</label>
+              <textarea id="meaningZh" rows="3" required disabled placeholder="与英文解释对应的简洁中文释义"></textarea>
+
+              <label for="ieltsStructure">IELTS structure <span class="optional-label">可选</span></label>
+              <textarea id="ieltsStructure" rows="3" disabled placeholder="只记录真正值得注意的雅思常见结构"></textarea>
+
+              <label for="grammarNoteEn">Grammar note · English</label>
+              <textarea id="grammarNoteEn" rows="3" required disabled placeholder="一到两句简单英文语法说明"></textarea>
+            </section>
+
+            <section class="module-section audio-card">
+              <div class="audio-title-row">
+                <div>
+                  <span class="field-title">Sentence audio</span>
+                  <p>由 MiniMax 生成 MP3，添加卡片时保存到 Anki 媒体库。</p>
+                </div>
+                <label class="switch-label" for="audioEnabled">
+                  <input id="audioEnabled" type="checkbox" disabled>
+                  <span>启用</span>
+                </label>
+              </div>
+
+              <div id="audioControls" class="audio-controls" hidden>
+                <div class="privacy-notice">
+                  启用后，sentence 会发送给 MiniMax 生成语音。
+                </div>
+
+                <div class="audio-grid">
+                  <div>
+                    <label for="audioModel">模型</label>
+                    <select id="audioModel" disabled>
+                      <option value="speech-2.8-hd">Speech 2.8 HD</option>
+                      <option value="speech-2.8-turbo">Speech 2.8 Turbo</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="audioVoice">英文音色</label>
+                    <select id="audioVoice" disabled>
+                      <option value="English_Graceful_Lady">Graceful Lady</option>
+                      <option value="English_Trustworthy_Man">Trustworthy Man</option>
+                      <option value="English_Diligent_Man">Diligent Man</option>
+                      <option value="English_Gentle-voiced_man">Gentle-voiced Man</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="speed-row">
+                  <label for="audioSpeed">语速 <output id="audioSpeedValue">0.90×</output></label>
+                  <input id="audioSpeed" type="range" min="0.5" max="1.2" step="0.05" value="0.9" disabled>
+                </div>
+
+                <div class="audio-actions">
+                  <button id="saveAudioSettings" class="secondary-button" type="button" disabled>保存设置</button>
+                  <button id="generateAudioPreview" class="text-button preview-button" type="button" disabled>生成试听</button>
+                </div>
+
+                <audio id="audioPreview" controls hidden></audio>
+                <p id="audioStatus" class="audio-status" aria-live="polite"></p>
+              </div>
+            </section>
+
+            <button id="submitNote" class="primary-button" type="submit" disabled>添加到 Anki</button>
+            <p id="submitStatus" class="submit-status" aria-live="polite"></p>
+            <button id="retrySync" class="secondary-button retry-sync-button" type="button" hidden disabled>
+              重新同步 AnkiWeb
+            </button>
+          </div>
+        </section>
       </form>
     </main>
 
