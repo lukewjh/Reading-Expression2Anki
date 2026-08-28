@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Reading Expression to Anki",
+  "version": "0.5.1",
+  "description": "Create AI-assisted contextual English Anki notes from selected browser text.",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "scripting",
+    "sidePanel",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*",
+    "https://api.minimaxi.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "添加到 Anki"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

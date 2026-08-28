@@ -1,0 +1,10 @@
+{
+  "name": "reading-expression-to-anki",
+  "version": "0.5.1",
+  "private": true,
+  "description": "A Manifest V3 browser extension for creating contextual Anki notes.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check background.js && node --check sidepanel.js && node --check utils.js"
+  }
+}
