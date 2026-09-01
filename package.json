@@ -1,6 +1,6 @@
 {
   "name": "reading-expression-to-anki",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "A Manifest V3 browser extension for creating contextual Anki notes.",
   "scripts": {

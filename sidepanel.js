@@ -93,6 +93,7 @@ async function initialize() {
   setAnalysisResultsVisible(false);
   await loadAudioSettings();
   await Promise.all([loadPendingCapture(), connectToAnki()]);
+  applyInitialConfigVisibility();
 }
 
 function bindEvents() {
@@ -168,10 +169,24 @@ function bindEvents() {
 }
 
 function toggleConfigVisibility() {
-  const shouldExpand = elements.configContent.hidden;
-  elements.configContent.hidden = !shouldExpand;
-  elements.toggleConfig.textContent = shouldExpand ? "收起" : "展开";
-  elements.toggleConfig.setAttribute("aria-expanded", String(shouldExpand));
+  setConfigExpanded(elements.configContent.hidden);
+}
+
+function setConfigExpanded(isExpanded) {
+  elements.configContent.hidden = !isExpanded;
+  elements.toggleConfig.textContent = isExpanded ? "收起" : "展开";
+  elements.toggleConfig.setAttribute("aria-expanded", String(isExpanded));
+}
+
+function applyInitialConfigVisibility() {
+  const isFullyConfigured =
+    ankiReady &&
+    Boolean(elements.deckName.value) &&
+    Boolean(elements.modelName.value) &&
+    elements.fieldWarning.hidden &&
+    Boolean(elements.minimaxApiKey.value.trim());
+
+  setConfigExpanded(!isFullyConfigured);
 }
 
 async function loadAudioSettings() {
