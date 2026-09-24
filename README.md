@@ -94,3 +94,30 @@ npm run check
 - 进行 AI 语境分析时，`expression` 和 `sentence` 会发送到 `https://api.minimaxi.com`。
 - 启用句子音频后，`sentence` 会发送到 `https://api.minimaxi.com`。
 - 扩展不会把卡片上传到自建服务器，也不需要登录。
+
+## 批量模式（0.10.0）
+
+在顶部切换“普通模式 / 批量模式”。两种模式共用配置中的 MiniMax 密钥、卡组、笔记类型和“添加后自动同步 AnkiWeb”选项。
+
+粘贴严格 JSON 数组（键和字符串都使用双引号），例如：
+
+```json
+[
+  {"content": "resilient", "type": "vocab", "sample": "Children can be remarkably resilient."},
+  {"content": "The more ..., the more ...", "type": "chunk", "sample": "The more you practise, the more confident you become."}
+]
+```
+
+- content 是学习内容，sample 是完整例句；type 使用 vocab 或 chunk，句型归入 chunk。vocab 写入 Anki 时转换成 vocabulary，也接受 vocabulary 输入。保留用户指定的分类，可在检查区域修改。
+- 点击“解析并追加到列表”；格式或字段有误时指出具体条目，整批修正后再解析。成功后清空输入框，已有条目保留。
+- 新条目的默认音频设置继承普通模式当前设置，可调整启用状态、模型、音色和语速。仅影响之后解析的条目；每行可独立开关音频和选择音色。
+- 连续点击多行“生成”可并行分析；每行显示真实耗时和当前阶段，完成后保留用时。启用音频的行会先完成文本，再生成 MP3；此时尚未写入 Anki。
+- “检查”展开全部可编辑文本字段和已生成音频的试听。修改学习内容或例句后须重新生成；修改音色后须重新生成音频。音频失败时保留文本，可单独重试音频或明确关闭音频后导入。
+- 点击每行“导入 Anki”时，按照点击顺序检查重复并写入。重复项显示已有卡片的词性、释义和例句，必须明确选择“仍然添加”才允许重复。
+- 导入使用点击时选定的卡组、笔记类型和同步选项。音频先经 storeMediaFile 保存，返回的文件名以 Anki sound 标记写入 sentence_audio；随后 addNote 返回笔记 ID 才算导入成功。已导入行禁止再次添加。
+- 同步失败单独提示并支持重试；重试只同步，不再次制卡。要求完整同步时仍需在 Anki Desktop 手动决定方向。手机端需要自行同步。
+- 切换模式保留当前列表。批量草稿和生成音频仅保存在当前侧栏内存中，关闭或刷新侧栏会清空；建议本次收集完成后再关闭。生成会向 MiniMax 发送本行学习内容和例句，启用音频还会发送例句用于 TTS。音频不会在生成阶段写入 Anki 媒体库。
+
+### 批量模式浏览器回归测试
+
+`npm run check` 和 `npm test` 仍不需要额外依赖。另有 `npm run test:browser`，需要环境已提供 Playwright 和 Chromium 浏览器：可通过 `PLAYWRIGHT_MODULE` 指定 Playwright 模块绝对路径，通过 `BROWSER_EXECUTABLE` 指定 Chrome/Edge 可执行文件。测试使用独立的无头浏览器上下文，模拟全部 MiniMax、AnkiConnect 和扩展存储接口，不会访问真实密钥、付费接口或 Anki 收藏。可选设置 `BATCH_SCREENSHOT_DIR` 保存 360px 窄侧栏截图。

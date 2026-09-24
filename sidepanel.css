@@ -1267,3 +1267,35 @@ dialog::backdrop {
     font-size: 13px;
   }
 }
+
+/* Batch workflow shares the narrow side-panel layout. */
+[hidden] { display: none !important; }
+.mode-switch { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 18px; border: 1px solid var(--ink); }
+.mode-switch button { min-height: 42px; border: 0; background: transparent; color: var(--ink); font-weight: 700; }
+.mode-switch button[aria-pressed="true"] { background: var(--ink); color: white; }
+.mode-switch button + button { border-left: 1px solid var(--ink); }
+.batch-defaults { border: 1px solid var(--line); padding: 12px; }
+.batch-defaults summary { cursor: pointer; font-weight: 700; }
+.batch-defaults select, .batch-defaults input[type="number"] { margin-bottom: 12px; }
+.batch-row { padding: 18px 0; border-bottom: 1px solid var(--ink); overflow-wrap: anywhere; }
+.batch-row-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.batch-row h3 { margin: 0; min-width: 0; font-size: 17px; }
+.batch-row .race-timer { flex-shrink: 0; }
+.batch-sample { color: var(--muted); line-height: 1.5; white-space: pre-wrap; }
+.batch-audio { display: grid; gap: 8px; margin: 12px 0; }
+.batch-audio .remember-key { margin: 0; }
+.batch-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.batch-actions button { padding: 0 4px; margin: 0; letter-spacing: 0; font-size: 12px; }
+.batch-row button:disabled { cursor: default; opacity: 0.5; }
+.batch-status { min-height: 18px; line-height: 1.5; margin: 10px 0; font-size: 12px; }
+.batch-editor { padding: 16px 0; }
+.batch-editor .result-field { margin-bottom: 12px; }
+.batch-editor audio { width: 100%; margin-top: 8px; }
+.batch-duplicates { border-left: 3px solid var(--warning); padding-left: 10px; margin: 12px 0; }
+.batch-duplicates .danger-button { margin: 10px 0; }
+.batch-type { display: inline-block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+#batchInput { font-family: Consolas, monospace; font-size: 12px; }
+#batchCount { white-space: nowrap; font-size: 12px; }
+
+#batchMode { margin-top: 16px; }
+.batch-row .race-timer { min-width: 86px; }

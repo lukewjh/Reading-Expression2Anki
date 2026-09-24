@@ -92,6 +92,7 @@ async function initialize() {
   bindEvents();
   setAnalysisResultsVisible(false);
   await loadAudioSettings();
+  initializeBatchMode();
   await Promise.all([loadPendingCapture(), connectToAnki()]);
   applyInitialConfigVisibility();
 }
@@ -402,56 +403,7 @@ async function analyzeContext() {
   setAnalysisStatus("正在分析当前语境中的含义、IELTS 结构和语法…");
 
   try {
-    const response = await fetch(MINIMAX_CHAT_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: MINIMAX_ANALYSIS_MODEL,
-        stream: false,
-        temperature: 0.2,
-        max_completion_tokens: 1200,
-        messages: [
-          {
-            role: "system",
-            content: [
-              "You are a concise English-learning assistant for an IELTS learner.",
-              "Analyze only the supplied expression as it is used in the supplied sentence.",
-              "Do not list unrelated dictionary senses.",
-              "Return part_of_speech as a concise label such as noun, verb, phrasal verb, collocation, idiom, or fixed expression.",
-              "meaning_en must be a simple one-sentence English explanation of the contextual meaning.",
-              "meaning_zh must be the matching concise Simplified Chinese explanation.",
-              "ielts_structure must contain only a genuinely useful IELTS-tested sentence pattern plus a brief English note; otherwise use an empty string.",
-              "grammar_note_en must explain the most useful grammar point in one or two simple English sentences.",
-              "expression_type must be exactly vocabulary or chunk.",
-              "Return only one JSON object with exactly these keys: expression_type, part_of_speech, meaning_en, meaning_zh, ielts_structure, grammar_note_en.",
-              "Do not use Markdown or add commentary outside the JSON object."
-            ].join(" ")
-          },
-          {
-            role: "user",
-            content: JSON.stringify({ expression, sentence })
-          }
-        ]
-      })
-    });
-
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new Error(`MiniMax 返回 HTTP ${response.status}`);
-    }
-    if (!payload) {
-      throw new Error("MiniMax 返回了无法解析的响应");
-    }
-    if (payload.base_resp?.status_code !== 0) {
-      throw new Error(payload.base_resp?.status_msg || "MiniMax 语境分析失败");
-    }
-
-    const analysis = parseMiniMaxContextAnalysisResponse(
-      payload.choices?.[0]?.message?.content
-    );
+    const analysis = await requestContextAnalysis(expression, sentence, apiKey);
     if (requestId !== analysisRequestId) {
       return;
     }
@@ -765,58 +717,13 @@ async function generateMiniMaxAudio(sentence) {
   setAudioStatus("正在调用 MiniMax 生成英文语音…");
 
   try {
-    const response = await fetch(MINIMAX_TTS_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: elements.audioModel.value,
-        text,
-        stream: false,
-        language_boost: "English",
-        output_format: "hex",
-        voice_setting: {
-          voice_id: elements.audioVoice.value,
-          speed: Number(elements.audioSpeed.value),
-          vol: 1,
-          pitch: 0
-        },
-        audio_setting: {
-          sample_rate: 32000,
-          bitrate: 128000,
-          format: "mp3",
-          channel: 1
-        },
-        subtitle_enable: false
-      })
-    });
-
-    const payload = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new Error(`MiniMax 返回 HTTP ${response.status}`);
-    }
-    if (!payload) {
-      throw new Error("MiniMax 返回了无法解析的响应");
-    }
-    if (payload.base_resp?.status_code !== 0) {
-      throw new Error(payload.base_resp?.status_msg || "MiniMax 语音生成失败");
-    }
-
-    const audioHex = payload.data?.audio;
-    const bytes = hexToBytes(audioHex);
-    const signature = createAudioSignature(text);
-    const filename = await createAudioFilename(signature);
-    const base64 = bytesToBase64(bytes);
-
+    const { bytes, signature, filename, base64, durationMs } = await requestSentenceAudio(text, currentAudioSettings(), apiKey);
     invalidateGeneratedAudio();
     const objectUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
     generatedAudio = { signature, filename, base64, objectUrl };
     elements.audioPreview.src = objectUrl;
     elements.audioPreview.hidden = false;
 
-    const durationMs = Number(payload.extra_info?.audio_length || 0);
     const durationText = durationMs > 0 ? ` · ${(durationMs / 1000).toFixed(1)} 秒` : "";
     setAudioStatus(`试听已生成${durationText}；添加卡片时会保存到 Anki。`);
     return generatedAudio;
@@ -827,12 +734,16 @@ async function generateMiniMaxAudio(sentence) {
   }
 }
 
-function createAudioSignature(sentence) {
+function currentAudioSettings() {
+  return { model: elements.audioModel.value, voice: elements.audioVoice.value, speed: Number(elements.audioSpeed.value) };
+}
+
+function createAudioSignature(sentence, settings = currentAudioSettings()) {
   return JSON.stringify({
     sentence: String(sentence || "").replace(/\s+/g, " ").trim(),
-    model: elements.audioModel.value,
-    voice: elements.audioVoice.value,
-    speed: Number(elements.audioSpeed.value),
+    model: settings.model,
+    voice: settings.voice,
+    speed: settings.speed,
     format: "mp3"
   });
 }
@@ -937,4 +848,110 @@ function setSubmitStatus(message, state = "success") {
 function setSubmitting(isSubmitting) {
   elements.submitNote.disabled = isSubmitting;
   elements.submitNote.textContent = isSubmitting ? "处理中…" : "添加到 Anki";
+}
+
+async function requestContextAnalysis(expression, sentence, apiKey) {
+  const response = await fetch(MINIMAX_CHAT_URL, {
+    signal: AbortSignal.timeout(120000),
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: MINIMAX_ANALYSIS_MODEL,
+      stream: false,
+      temperature: 0.2,
+      max_completion_tokens: 1200,
+      messages: [
+        {
+          role: "system",
+          content: [
+            "You are a concise English-learning assistant for an IELTS learner.",
+            "Analyze only the supplied expression as it is used in the supplied sentence.",
+            "Do not list unrelated dictionary senses.",
+            "Return part_of_speech as a concise label such as noun, verb, phrasal verb, collocation, idiom, or fixed expression.",
+            "meaning_en must be a simple one-sentence English explanation of the contextual meaning.",
+            "meaning_zh must be the matching concise Simplified Chinese explanation.",
+            "ielts_structure must contain only a genuinely useful IELTS-tested sentence pattern plus a brief English note; otherwise use an empty string.",
+            "grammar_note_en must explain the most useful grammar point in one or two simple English sentences.",
+            "expression_type must be exactly vocabulary or chunk.",
+            "Return only one JSON object with exactly these keys: expression_type, part_of_speech, meaning_en, meaning_zh, ielts_structure, grammar_note_en.",
+            "Do not use Markdown or add commentary outside the JSON object."
+          ].join(" ")
+        },
+        {
+          role: "user",
+          content: JSON.stringify({ expression, sentence })
+        }
+      ]
+    })
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(`MiniMax 返回 HTTP ${response.status}`);
+  }
+  if (!payload) {
+    throw new Error("MiniMax 返回了无法解析的响应");
+  }
+  if (payload.base_resp && payload.base_resp.status_code !== 0) {
+    throw new Error("MiniMax 语境分析失败，请检查密钥、额度或稍后重试。");
+  }
+
+  return parseMiniMaxContextAnalysisResponse(
+    payload.choices?.[0]?.message?.content
+  );
+}
+
+async function requestSentenceAudio(sentence, settings, apiKey) {
+  const text = String(sentence || "").replace(/\s+/g, " ").trim();
+  if (!text || !apiKey) throw new Error("请填写原句和 MiniMax API Key。");
+  const response = await fetch(MINIMAX_TTS_URL, {
+    signal: AbortSignal.timeout(120000),
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: settings.model,
+      text,
+      stream: false,
+      language_boost: "English",
+      output_format: "hex",
+      voice_setting: {
+        voice_id: settings.voice,
+        speed: settings.speed,
+        vol: 1,
+        pitch: 0
+      },
+      audio_setting: {
+        sample_rate: 32000,
+        bitrate: 128000,
+        format: "mp3",
+        channel: 1
+      },
+      subtitle_enable: false
+    })
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(`MiniMax 返回 HTTP ${response.status}`);
+  }
+  if (!payload) {
+    throw new Error("MiniMax 返回了无法解析的响应");
+  }
+  if (payload.base_resp && payload.base_resp.status_code !== 0) {
+    throw new Error("MiniMax 语音生成失败，请检查密钥、额度或稍后重试。");
+  }
+
+  const audioHex = payload.data?.audio;
+  const bytes = hexToBytes(audioHex);
+  const signature = createAudioSignature(text, settings);
+  const filename = await createAudioFilename(signature);
+  const base64 = bytesToBase64(bytes);
+
+  return { bytes, signature, filename, base64, durationMs: Number(payload.extra_info?.audio_length || 0) };
 }

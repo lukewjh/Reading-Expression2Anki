@@ -73,3 +73,24 @@ test("ordinary Anki sync errors retain their useful details", () => {
   assert.equal(result.requiresFullSync, false);
   assert.match(result.message, /network unavailable/);
 });
+
+const { parseBatchInput } = require('../utils.js');
+test('batch JSON maps vocab and preserves explicit chunk classification', () => {
+  assert.deepEqual(parseBatchInput(JSON.stringify([
+    { content: ' resilient ', type: 'vocab', sample: 'Children are resilient.' },
+    { content: 'The more ..., the more ...', type: 'chunk', sample: 'The more you read, the more you learn.' }
+  ])), [
+    { expression: 'resilient', expression_type: 'vocabulary', sentence: 'Children are resilient.' },
+    { expression: 'The more ..., the more ...', expression_type: 'chunk', sentence: 'The more you read, the more you learn.' }
+  ]);
+});
+test('batch JSON rejects malformed and empty input', () => {
+  for (const input of ['', '[{content: "x"}]', '{}', '[]', 'null']) assert.throws(() => parseBatchInput(input));
+});
+test('batch JSON reports the exact invalid row and field without accepting a partial batch', () => {
+  const valid = { content: 'x', type: 'vocab', sample: 'X.' };
+  for (const invalid of [null, { ...valid, sample: ' ' }, { ...valid, sample: 42 }]) {
+    assert.throws(() => parseBatchInput(JSON.stringify([valid, invalid])), /第 2 项/);
+  }
+  assert.throws(() => parseBatchInput(JSON.stringify([{ ...valid, type: 'sentence' }])), /type/);
+});

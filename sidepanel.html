@@ -16,6 +16,10 @@
         <button id="refreshAnki" class="icon-button" type="button" title="重新连接 Anki">↻</button>
       </header>
 
+      <nav class="mode-switch" aria-label="制卡模式">
+        <button id="singleModeButton" type="button" aria-pressed="true">普通模式</button>
+        <button id="batchModeButton" type="button" aria-pressed="false">批量模式</button>
+      </nav>
       <form id="noteForm">
         <section class="workflow-module settings-module">
           <div class="module-heading">
@@ -80,6 +84,7 @@
           </div>
         </section>
 
+        <div id="singleMode">
         <section class="workflow-module input-module">
           <div class="module-heading">
             <span class="module-index">02</span>
@@ -215,7 +220,30 @@
             </button>
           </div>
         </section>
+        </div>
       </form>
+      <section id="batchMode" hidden aria-label="批量制卡">
+        <div class="module-heading"><div><span class="module-index">02</span><h2>批量输入</h2></div></div>
+        <div class="module-section">
+          <label for="batchInput">粘贴 JSON 列表</label>
+          <textarea id="batchInput" rows="9" spellcheck="false" placeholder='[{"content":"resilient","type":"vocab","sample":"Children can be resilient."}]'></textarea>
+          <p class="muted-text">每项包含 content、type、sample。type 使用 vocab 或 chunk，句型也归入 chunk。</p>
+          <div class="privacy-notice">点击生成会将该行的学习内容和例句发送给 MiniMax。启用音频后，例句也会发送给 MiniMax 生成语音。</div>
+          <details class="batch-defaults">
+            <summary>新条目的默认音频设置</summary>
+            <label class="remember-key"><input id="batchAudioEnabled" type="checkbox">生成例句音频</label>
+            <label for="batchAudioVoice">默认音色</label><select id="batchAudioVoice"></select>
+            <label for="batchAudioModel">音频模型</label><select id="batchAudioModel"></select>
+            <label for="batchAudioSpeed">语速</label><input id="batchAudioSpeed" type="number" min="0.5" max="1.2" step="0.05" value="0.9">
+            <p class="muted-text">仅应用于之后解析的条目；每行仍可单独修改。</p>
+          </details>
+          <button id="parseBatch" type="button" class="primary-button">解析并追加到列表</button>
+          <p id="batchInputStatus" class="muted-text" role="status"></p>
+        </div>
+        <div class="module-heading"><div><span class="module-index">03</span><h2>逐条制卡</h2></div><span id="batchCount">0 项</span></div>
+        <p class="muted-text">可连续点击多行生成。检查按钮可查看和编辑卡片，再逐条导入。切换模式会保留列表；关闭或刷新侧栏会清空本次列表和音频。</p>
+        <div id="batchList"></div>
+      </section>
     </main>
 
     <dialog id="duplicateDialog">
@@ -236,6 +264,7 @@
     </dialog>
 
     <script src="utils.js"></script>
+    <script src="batch.js"></script>
     <script src="sidepanel.js"></script>
   </body>
 </html>

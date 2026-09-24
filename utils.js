@@ -106,7 +106,27 @@
     };
   }
 
+  function parseBatchInput(source) {
+    let items;
+    try { items = JSON.parse(source); }
+    catch { throw new Error('JSON 格式无效：请使用双引号，并将所有条目放在 [ ] 中。'); }
+    if (!Array.isArray(items) || !items.length) throw new Error('请输入至少包含一项的 JSON 数组。');
+    return items.map((item, index) => {
+      for (const field of ['content', 'type', 'sample']) {
+        if (typeof item?.[field] !== 'string' || !item[field].trim()) {
+          throw new Error('第 ' + (index + 1) + ' 项的 ' + field + ' 必须是非空字符串。');
+        }
+      }
+      const type = item.type.trim().toLowerCase();
+      if (!['vocab', 'vocabulary', 'chunk'].includes(type)) {
+        throw new Error('第 ' + (index + 1) + ' 项的 type 只能是 vocab 或 chunk（句型也用 chunk）。');
+      }
+      return { expression: item.content.trim(), expression_type: type === 'vocab' ? 'vocabulary' : type, sentence: item.sample.trim() };
+    });
+  }
+
   const api = {
+    parseBatchInput,
     normalizeExpression,
     inferExpressionType,
     parseMiniMaxContextAnalysisResponse,
