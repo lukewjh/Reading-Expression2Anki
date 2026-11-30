@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IELTS Reading Practice</title>
+    <link rel="stylesheet" href="ielts-practice.css">
+  </head>
+  <body>
+    <p id="practiceError" class="loading-message" role="status">Opening your reading practice…</p>
+    <div id="practiceApp" class="practice-app" hidden>
+      <header class="exam-header">
+        <div>
+          <h1>IELTS Reading Practice</h1>
+          <p id="attemptProgress"></p>
+        </div>
+        <div class="exam-header-actions">
+          <div class="exam-clock">
+            <span id="clockLabel">Time left</span>
+            <output id="examTimer" aria-labelledby="clockLabel" aria-live="off"></output>
+          </div>
+          <button id="submitPractice" class="button button-primary" type="button">Submit</button>
+        </div>
+      </header>
+
+      <section id="resultsSummary" class="results-summary" aria-labelledby="resultsHeading" hidden>
+        <h2 id="resultsHeading" tabindex="-1">Practice results</h2>
+        <p id="resultsScore"></p>
+      </section>
+
+      <main id="examWorkspace" class="exam-workspace">
+        <section id="readingPane" class="passage-pane exam-pane" aria-labelledby="passageTitle">
+          <header class="pane-bar">
+            <h2>Reading passage</h2>
+            <div class="pane-actions">
+              <button id="highlightText" class="button button-light" type="button" disabled>Highlight selection</button>
+              <button id="clearHighlights" class="button button-light" type="button" hidden>Clear highlights</button>
+            </div>
+          </header>
+          <div id="passageScroll" class="pane-scroll">
+            <article class="passage-content">
+              <h3 id="passageTitle"></h3>
+              <div id="passageParagraphs"></div>
+            </article>
+          </div>
+          <div id="annotationMenu" class="annotation-popover annotation-menu" role="group" aria-label="Reading annotations" hidden>
+            <button id="annotateHighlight" class="button annotation-highlight" type="button">Highlight</button>
+            <button id="annotateNote" class="button annotation-note" type="button">Notes</button>
+            <button id="removeHighlight" class="button annotation-remove" type="button" hidden>Remove highlight</button>
+          </div>
+          <div id="notePopover" class="annotation-popover note-popover" role="dialog" aria-labelledby="noteTitle" hidden>
+            <form id="noteForm">
+              <h2 id="noteTitle">Reading note</h2>
+              <p id="noteExcerpt" class="note-excerpt"></p>
+              <textarea id="noteText" aria-label="Note text" placeholder="Write a note…" rows="3" maxlength="1500" required></textarea>
+              <div class="note-actions">
+                <button id="deleteReadingNote" class="button note-delete" type="button" hidden>Delete</button>
+                <button id="cancelReadingNote" class="button button-light" type="button">Cancel</button>
+                <button class="button button-primary" type="submit">Save note</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <div id="paneDivider" class="pane-divider" role="separator" tabindex="0"
+          aria-label="Reading passage width" aria-orientation="vertical" aria-controls="readingPane"
+          aria-valuemin="30" aria-valuemax="70" aria-valuenow="52"></div>
+
+        <section class="question-pane exam-pane" aria-labelledby="questionsHeading">
+          <header class="pane-bar">
+            <h2 id="questionsHeading">Questions</h2>
+            <span id="questionCountLabel"></span>
+          </header>
+          <div id="questionScroll" class="pane-scroll"><div id="questionGroups"></div></div>
+        </section>
+      </main>
+
+      <footer class="exam-footer">
+        <nav id="questionNavigation" aria-label="Jump to question"></nav>
+        <button id="nextUnanswered" class="button button-light" type="button">Next unanswered</button>
+      </footer>
+    </div>
+
+    <dialog id="submitDialog" aria-labelledby="submitHeading">
+      <form method="dialog">
+        <h2 id="submitHeading">Submit your answers?</h2>
+        <p id="submitSummary"></p>
+        <div class="dialog-actions">
+          <button class="button button-light" value="continue" autofocus>Keep working</button>
+          <button class="button button-primary" value="submit">Submit answers</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="ielts-core.js"></script>
+    <script src="ielts-annotations.js"></script>
+    <script src="ielts-practice.js"></script>
+  </body>
+</html>

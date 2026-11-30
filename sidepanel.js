@@ -90,6 +90,7 @@ initialize();
 
 async function initialize() {
   bindEvents();
+  initializeIeltsPanel();
   setAnalysisResultsVisible(false);
   await loadAudioSettings();
   initializeBatchMode();
@@ -277,6 +278,10 @@ async function loadPendingCapture() {
 }
 
 async function applyCapture(capture) {
+  if (document.getElementById("ankiFeature").hidden) {
+    document.getElementById("ankiFeatureButton").click();
+    document.getElementById("singleModeButton").click();
+  }
   invalidateGeneratedAudio();
   stopAnalysisTimer();
   analysisRequestId += 1;
@@ -851,57 +856,98 @@ function setSubmitting(isSubmitting) {
 }
 
 async function requestContextAnalysis(expression, sentence, apiKey) {
-  const response = await fetch(MINIMAX_CHAT_URL, {
-    signal: AbortSignal.timeout(120000),
+  const content = await requestMiniMaxText([
+    {
+      role: "system",
+      content: [
+        "You are a concise English-learning assistant for an IELTS learner.",
+        "Analyze only the supplied expression as it is used in the supplied sentence.",
+        "Do not list unrelated dictionary senses.",
+        "Return part_of_speech as a concise label such as noun, verb, phrasal verb, collocation, idiom, or fixed expression.",
+        "meaning_en must be a simple one-sentence English explanation of the contextual meaning.",
+        "meaning_zh must be the matching concise Simplified Chinese explanation.",
+        "ielts_structure must contain only a genuinely useful IELTS-tested sentence pattern plus a brief English note; otherwise use an empty string.",
+        "grammar_note_en must explain the most useful grammar point in one or two simple English sentences.",
+        "expression_type must be exactly vocabulary or chunk.",
+        "Return only one JSON object with exactly these keys: expression_type, part_of_speech, meaning_en, meaning_zh, ielts_structure, grammar_note_en.",
+        "Do not use Markdown or add commentary outside the JSON object."
+      ].join(" ")
+    },
+    {
+      role: "user",
+      content: JSON.stringify({ expression, sentence })
+    }
+  ], apiKey);
+  return parseMiniMaxContextAnalysisResponse(content);
+}
+
+async function requestMiniMaxText(messages, apiKey, {
+  url = MINIMAX_CHAT_URL,
+  model = MINIMAX_ANALYSIS_MODEL,
+  maxCompletionTokens = 1200,
+  timeoutMs = 120_000,
+  reasoningEffort
+} = {}) {
+  const body = {
+    model,
+    stream: false,
+    temperature: 0.2,
+    max_completion_tokens: maxCompletionTokens,
+    messages
+  };
+  if (reasoningEffort) body.reasoning_effort = reasoningEffort;
+
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(timeoutMs),
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      model: MINIMAX_ANALYSIS_MODEL,
-      stream: false,
-      temperature: 0.2,
-      max_completion_tokens: 1200,
-      messages: [
-        {
-          role: "system",
-          content: [
-            "You are a concise English-learning assistant for an IELTS learner.",
-            "Analyze only the supplied expression as it is used in the supplied sentence.",
-            "Do not list unrelated dictionary senses.",
-            "Return part_of_speech as a concise label such as noun, verb, phrasal verb, collocation, idiom, or fixed expression.",
-            "meaning_en must be a simple one-sentence English explanation of the contextual meaning.",
-            "meaning_zh must be the matching concise Simplified Chinese explanation.",
-            "ielts_structure must contain only a genuinely useful IELTS-tested sentence pattern plus a brief English note; otherwise use an empty string.",
-            "grammar_note_en must explain the most useful grammar point in one or two simple English sentences.",
-            "expression_type must be exactly vocabulary or chunk.",
-            "Return only one JSON object with exactly these keys: expression_type, part_of_speech, meaning_en, meaning_zh, ielts_structure, grammar_note_en.",
-            "Do not use Markdown or add commentary outside the JSON object."
-          ].join(" ")
-        },
-        {
-          role: "user",
-          content: JSON.stringify({ expression, sentence })
-        }
-      ]
-    })
+    body: JSON.stringify(body)
   });
 
   const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(`MiniMax 返回 HTTP ${response.status}`);
+  const code = Number(payload?.base_resp?.status_code ?? payload?.error?.code ?? 0);
+  if (!response.ok || code || payload?.error) {
+    throw describeMiniMaxTextError(response.status, payload, code, model);
   }
   if (!payload) {
     throw new Error("MiniMax 返回了无法解析的响应");
   }
-  if (payload.base_resp && payload.base_resp.status_code !== 0) {
-    throw new Error("MiniMax 语境分析失败，请检查密钥、额度或稍后重试。");
+
+  if (payload.choices?.[0]?.finish_reason === "length") {
+    throw new Error("MiniMax 响应被截断，请重试。");
+  }
+  return payload.choices?.[0]?.message?.content;
+}
+
+function describeMiniMaxTextError(status, payload, code, model) {
+  const providerMessage = payload?.error?.message ?? payload?.base_resp?.status_msg ?? "";
+  let message = status >= 400 ? `MiniMax 返回 HTTP ${status}。` : "MiniMax 请求失败，请检查额度或稍后重试。";
+  let modelUnavailable = false;
+  if (status === 401 || code === 1004) {
+    message = "MiniMax 鉴权失败，请检查当前 API 密钥及所属平台。";
+  } else if (status === 429 || [1002, 1039].includes(code)) {
+    message = "MiniMax 请求达到速率限制，请稍后重试。";
+  } else if (code === 1008) {
+    message = "MiniMax 额度或余额不足，请检查账号用量。";
+  } else if (
+    status === 404 ||
+    payload?.error?.code === "model_not_found" ||
+    ([200, 400, 403].includes(status) && /\bmodel\b.{0,120}\b(?:not found|not supported|not available|does not exist|unsupported)\b/i.test(providerMessage))
+  ) {
+    modelUnavailable = true;
+    message = `MiniMax 找不到请求的模型或服务（${model}${status >= 400 ? `，HTTP ${status}` : ""}），请检查当前密钥的模型权限。`;
+  } else if (status === 403) {
+    message = "MiniMax 拒绝访问，请检查当前密钥的服务权限。";
   }
 
-  return parseMiniMaxContextAnalysisResponse(
-    payload.choices?.[0]?.message?.content
-  );
+  const requestId = payload?.request_id;
+  if (typeof requestId === "string" && /^[0-9a-f]{32}$/i.test(requestId)) {
+    message += ` 请求编号 ${requestId}。`;
+  }
+  return Object.assign(new Error(message), { modelUnavailable });
 }
 
 async function requestSentenceAudio(sentence, settings, apiKey) {

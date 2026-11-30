@@ -30,6 +30,8 @@ async function fixture(t) {
     const body = request.postDataJSON();
     const respond = value => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(value), headers: { 'access-control-allow-origin': '*' } });
     if (request.url().includes('/chat/completions')) {
+      assert.equal(request.url(), 'https://api.minimaxi.com/v1/chat/completions');
+      assert.equal(body.model, 'MiniMax-M2.7');
       const input = JSON.parse(body.messages[1].content);
       assert.deepEqual(Object.keys(input).sort(), ['expression', 'sentence']);
       state.chats.push(input);

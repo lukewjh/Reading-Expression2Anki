@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Reading Expression to Anki",
-  "version": "0.10.0",
-  "description": "Create AI-assisted contextual English Anki notes from selected browser text.",
+  "version": "0.16.0",
+  "description": "Create contextual Anki notes and IELTS-style reading exercises from English web pages.",
   "minimum_chrome_version": "114",
   "permissions": [
     "activeTab",
@@ -13,7 +13,8 @@
   ],
   "host_permissions": [
     "http://127.0.0.1:8765/*",
-    "https://api.minimaxi.com/*"
+    "https://api.minimaxi.com/*",
+    "https://api.minimax.cn/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -25,7 +26,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "添加到 Anki",
+    "default_title": "快速添加到 Anki / IELTS化出题",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

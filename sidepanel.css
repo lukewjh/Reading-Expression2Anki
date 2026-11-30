@@ -1299,3 +1299,244 @@ dialog::backdrop {
 
 #batchMode { margin-top: 16px; }
 .batch-row .race-timer { min-width: 86px; }
+
+.feature-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.feature-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.feature-switch button {
+  min-height: 54px;
+  padding: 8px 6px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: clamp(14px, 4.5vw, 21px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.feature-switch button[aria-pressed="true"] {
+  border-bottom-color: #285ab5;
+  color: var(--ink);
+}
+
+.feature-switch button:hover {
+  background: #edf2fa;
+  color: var(--ink);
+}
+
+.settings-actions .icon-button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: #000;
+  font-size: 18px;
+}
+
+.ielts-settings {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ielts-settings summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ielts-settings .provider-heading {
+  display: none;
+}
+
+.ielts-settings .provider-card {
+  border-bottom: 0;
+}
+
+.ielts-intake {
+  padding: 20px 0 10px;
+}
+
+.ielts-intake > p:first-child {
+  margin-top: 0;
+}
+
+.ielts-intake > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.ielts-intake .secondary-button,
+.ielts-form-actions > button {
+  min-height: 40px;
+  font-size: 12px;
+}
+
+.ielts-form textarea {
+  min-height: 172px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.article-tools,
+.ielts-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.article-tools {
+  justify-content: space-between;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.article-tools button {
+  font-size: 11px;
+}
+
+.ielts-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ielts-options select {
+  margin-top: 5px;
+}
+
+.ielts-generation-mode {
+  margin: 12px 0;
+}
+
+.ielts-form-actions > button {
+  flex: 1;
+  margin: 0;
+}
+
+.ielts-plan {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.ielts-plan h2 {
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.ielts-plan-row {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.ielts-plan-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ielts-plan-row h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.ielts-group-generate,
+.ielts-group-approve {
+  flex-shrink: 0;
+  margin: 0;
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+.ielts-group-status {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ielts-group-review {
+  padding: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.ielts-review-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.ielts-review-toggle {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.ielts-review-toggle::before {
+  display: inline-block;
+  margin-right: 4px;
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+  content: "";
+}
+
+.ielts-review-toggle[aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+
+.ielts-review-toggle[aria-expanded="false"] + .ielts-group-approve {
+  display: none;
+}
+
+.ielts-group-review p {
+  margin: 6px 0;
+  white-space: pre-line;
+}
+
+.ielts-review-question {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--line);
+}
+
+.ielts-review-question h4 {
+  margin: 0 0 4px;
+}
+
+.ielts-review-question blockquote {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.ielts-group-approve {
+  min-height: 28px;
+}
+
+.ielts-status {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
