@@ -1,8 +1,8 @@
 (function exposeIelts(root) {
   const MIN_WORDS = 150;
-  const MAX_WORDS = 1250;
-  const MAX_PARAGRAPHS = 40;
-  const MAX_LENGTH = 14000;
+  const MAX_WORDS = 10_000;
+  const MAX_PARAGRAPHS = 300;
+  const MAX_LENGTH = 100_000;
   const HANDOFF_PREFIX = "ielts-practice:";
   const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
   const TYPES = {
@@ -44,10 +44,11 @@
 
   function articleIssue(paragraphs) {
     const text = paragraphs.join(" ");
-    if (countWords(text) < MIN_WORDS) return `请提供至少 ${MIN_WORDS} 个词的英文正文。`;
-    if (countWords(text) > MAX_WORDS || text.length > MAX_LENGTH || paragraphs.length > MAX_PARAGRAPHS) {
-      return `正文过长，请选取不超过 ${MAX_WORDS} 词、${MAX_PARAGRAPHS} 段的片段。`;
-    }
+    const words = countWords(text);
+    if (words < MIN_WORDS) return `请提供至少 ${MIN_WORDS} 个词的英文正文。`;
+    if (words > MAX_WORDS) return `正文过长，已选 ${words} 词，最多 ${MAX_WORDS} 词。`;
+    if (paragraphs.length > MAX_PARAGRAPHS) return `正文段落过多，已选 ${paragraphs.length} 段，最多 ${MAX_PARAGRAPHS} 段。`;
+    if (text.length > MAX_LENGTH) return `正文过长，最多 ${MAX_LENGTH} 个字符（含空格）。`;
     return "";
   }
 

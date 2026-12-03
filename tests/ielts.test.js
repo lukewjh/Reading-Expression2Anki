@@ -12,8 +12,13 @@ test("preserves article text and rejects an excerpt outside the supported size",
   assert.deepEqual(splitArticle(" A  paragraph.\r\nContinued.\r\n\r\nAnother ’quote’. "), ["A paragraph. Continued.", "Another ’quote’."]);
   assert.equal(articleIssue(paragraphs), "");
   assert.match(articleIssue(["too short"]), /至少 150/);
-  assert.match(articleIssue(["word ".repeat(1251)]), /正文过长/);
+  const longPassage = Array.from({ length: 300 }, (_, index) => "word ".repeat(index < 100 ? 34 : 33).trim());
+  assert.equal(articleIssue(longPassage), "");
+  assert.match(articleIssue(["word ".repeat(10_001).trim()]), /10001 词，最多 10000 词/);
+  assert.match(articleIssue(Array(301).fill("A paragraph.")), /301 段，最多 300 段/);
+  assert.match(articleIssue(["longwordabcdefghij ".repeat(5500).trim()]), /最多 100000 个字符/);
   assert.equal(paragraphLabel(26), "AA");
+  assert.equal(paragraphLabel(299), "KN");
 });
 
 test("validates grouped questions and allows Not Given without a quote", () => {

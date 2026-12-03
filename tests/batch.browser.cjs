@@ -22,7 +22,11 @@ async function fixture(t) {
   await page.addInitScript(() => {
     const stored = { minimaxApiKey: 'test-key', rememberApiKey: true, syncAfterAdd: true };
     const storage = { get: async () => ({ ...stored }), set: async value => Object.assign(stored, value), remove: async key => { delete stored[key]; } };
-    window.chrome = { storage: { local: storage, session: { get: async () => ({}) }, onChanged: { addListener() {} } }, runtime: { onMessage: { addListener() {} } } };
+    window.chrome = {
+      storage: { local: storage, session: { get: async () => ({}) }, onChanged: { addListener() {} } },
+      runtime: { onMessage: { addListener() {} } },
+      tabs: { onActivated: { addListener() {} }, onUpdated: { addListener() {} } }
+    };
   });
   await page.route('**/*', async route => {
     const request = route.request();

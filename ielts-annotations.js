@@ -339,7 +339,7 @@ function initializePracticeAnnotations(attempt, passageRows, blocks, save) {
       rect.bottom > Math.max(bounds.top, 0) && rect.right >= bounds.left && rect.left <= bounds.right;
   }
 
-  return function revealEvidence(entry) {
+  function revealEvidence(entry) {
     const previous = activeEvidence?.paragraph;
     activeEvidence = entry;
     clearSelection();
@@ -351,7 +351,33 @@ function initializePracticeAnnotations(attempt, passageRows, blocks, save) {
     row.focus({ preventScroll: true });
     evidence.scrollIntoView({ block: "center" });
     positionPopovers();
-  };
+  }
+
+  function replaceAnnotations(cache) {
+    const nextHighlights = cache.highlights ?? [];
+    const nextNotes = cache.notes ?? [];
+    const highlightsChanged = JSON.stringify(highlights) !== JSON.stringify(nextHighlights);
+    const notesChanged = JSON.stringify(notes) !== JSON.stringify(nextNotes);
+    if (!highlightsChanged && !notesChanged) return false;
+    const affected = new Set();
+    if (highlightsChanged) {
+      const incoming = nextHighlights.map(ranges => ranges.map(restoreRange));
+      for (const ranges of [...highlights, ...incoming]) for (const range of ranges) affected.add(range.blockId);
+      highlights.splice(0, highlights.length, ...incoming);
+    }
+    if (notesChanged) {
+      const incoming = nextNotes.map(note => ({ ...note, ranges: note.ranges.map(restoreRange) }));
+      for (const note of [...notes, ...incoming]) for (const range of note.ranges) affected.add(range.blockId);
+      notes.splice(0, notes.length, ...incoming);
+      if (editing?.note) editing.note = notes.find(note => note.id === editing.note.id);
+    }
+    clearSelection();
+    for (const blockId of affected) if (blocks.has(blockId)) renderText(blockId);
+    updateClearHighlights();
+    return true;
+  }
+
+  return { revealEvidence, replaceAnnotations };
 }
 
 function restoreRange({ blockId, number, start, end }) {
@@ -376,9 +402,12 @@ function characterRect(textBlock, offset) {
 function placePopover(popover, anchor) {
   const margin = 8;
   const { clientWidth, clientHeight } = document.documentElement;
+  const footerTop = document.body.classList.contains("floating-practice") && popover.classList.contains("note-popover")
+    ? document.querySelector(".exam-footer").getBoundingClientRect().top
+    : clientHeight;
   const above = anchor.top - popover.offsetHeight - margin;
   const below = anchor.bottom + margin;
-  const top = below + popover.offsetHeight <= clientHeight - margin ? below : above;
+  const top = below + popover.offsetHeight <= footerTop - margin ? below : above;
   popover.style.left = Math.max(margin, Math.min(anchor.left, clientWidth - popover.offsetWidth - margin)) + "px";
-  popover.style.top = Math.max(margin, Math.min(top, clientHeight - popover.offsetHeight - margin)) + "px";
+  popover.style.top = Math.max(margin, Math.min(top, footerTop - popover.offsetHeight - margin)) + "px";
 }

@@ -8,8 +8,7 @@
   </head>
   <body>
     <main class="panel-shell">
-      <header class="panel-header feature-header">
-        <p class="eyebrow">READING CAPTURE</p>
+      <header class="feature-header">
         <nav class="feature-switch" aria-label="扩展功能">
           <button id="ankiFeatureButton" type="button" aria-controls="ankiFeature" aria-pressed="true">快速添加到 Anki</button>
           <button id="ieltsFeatureButton" type="button" aria-controls="ieltsFeature" aria-pressed="false">IELTS化出题</button>
@@ -251,36 +250,50 @@
       </div>
 
       <section id="ieltsFeature" aria-label="IELTS化出题" hidden>
+        <div id="ieltsSetup">
         <details id="ieltsSettings" class="ielts-settings">
           <summary>MiniMax API 配置</summary>
           <div id="ieltsProviderSlot"></div>
         </details>
         <div class="ielts-intake">
-          <p>用当前英文网页练习段落定位、同义改写和细节理解。</p>
-          <button id="extractArticle" class="secondary-button" type="button">读取当前网页</button>
-          <p id="extractStatus" class="ielts-status" role="status"></p>
-        </div>
-        <form id="ieltsForm" class="ielts-form">
-          <label for="articleTitle">文章标题（可选）</label>
-          <input id="articleTitle" type="text" maxlength="200" placeholder="Reading passage">
-          <label for="articleText">正文预览</label>
-          <textarea id="articleText" rows="10" spellcheck="false" required placeholder="读取当前网页，或在此粘贴英文文章。用空行分段。"></textarea>
-          <div class="article-tools">
-            <output id="articleCount" for="articleText"></output>
-            <button id="useArticleSelection" class="text-button" type="button">仅使用选中的片段</button>
+          <div class="ielts-clip-actions">
+            <button id="extractArticle" class="secondary-button" type="button">开始剪藏</button>
+            <button id="finishClip" class="primary-button" type="button" hidden>完成剪藏</button>
+            <button id="cancelClip" class="secondary-button" type="button" hidden>取消</button>
+            <button id="clearGeneratedCache" class="text-button" type="button" hidden>清空本页题目缓存</button>
           </div>
+          <p id="extractStatus" class="ielts-status" role="status"></p>
+          <div id="clipSummary" class="ielts-clip-summary" hidden>
+            <h2 id="clipTitle"></h2>
+            <output id="articleCount"></output>
+            <details id="clipPreview">
+              <summary>查看剪藏内容</summary>
+              <div id="clipBlocks" class="ielts-clip-blocks"></div>
+            </details>
+          </div>
+          <details id="manualArticle" class="ielts-manual-article">
+            <summary>手动粘贴文章</summary>
+            <label for="articleTitle">文章标题（可选）</label>
+            <input id="articleTitle" type="text" maxlength="200" placeholder="Reading passage">
+            <label for="articleText">英文正文</label>
+            <textarea id="articleText" rows="6" spellcheck="false" placeholder="粘贴英文文章，用空行分段。"></textarea>
+            <button id="useArticleText" class="secondary-button" type="button">使用粘贴的文章</button>
+          </details>
+        </div>
+        <form id="ieltsForm" class="ielts-form" hidden>
           <div class="ielts-options">
             <label for="ieltsQuestionCount">题目数量
               <select id="ieltsQuestionCount">
                 <option value="12" selected>12 题</option>
+                <option value="10">10 题</option>
                 <option value="8">8 题</option>
               </select>
             </label>
             <label for="ieltsDuration">练习限时
               <select id="ieltsDuration">
-                <option value="18" selected>18 分钟</option>
+                <option value="0" selected>不限时</option>
                 <option value="12">12 分钟</option>
-                <option value="0">不限时</option>
+                <option value="18">18 分钟</option>
               </select>
             </label>
           </div>
@@ -288,14 +301,19 @@
             <button id="ieltsCustomMode" type="button" aria-pressed="true">自定义生成</button>
             <button id="ieltsDirectMode" type="button" aria-pressed="false">直接生成</button>
           </div>
-          <p class="privacy-notice">生成题型列表或题目时，会把预览中的英文正文发送给 MiniMax。请先移除敏感内容。</p>
+          <p class="privacy-notice">生成题型列表或题目时，选定的正文和相关副标题会发送给 MiniMax。</p>
           <div class="ielts-form-actions">
             <button id="generateIelts" class="primary-button" type="submit">生成题型列表</button>
             <section id="ieltsPlan" class="ielts-plan" aria-label="题型列表" hidden></section>
-            <button id="startIelts" class="secondary-button" type="button" hidden>开始练习 ↗</button>
+            <button id="startIelts" class="secondary-button" type="button" hidden>开始练习</button>
           </div>
           <p id="ieltsStatus" class="ielts-status" role="status"></p>
         </form>
+        </div>
+        <div id="ieltsPracticePanel" class="ielts-practice-panel" hidden>
+          <button id="closeIeltsPractice" class="text-button" type="button">返回出题配置</button>
+          <iframe id="ieltsPracticeFrame" title="IELTS 阅读答题"></iframe>
+        </div>
       </section>
     </main>
 
@@ -318,6 +336,7 @@
 
     <script src="utils.js"></script>
     <script src="ielts-core.js"></script>
+    <script src="ielts-generated-cache.js"></script>
     <script src="ielts-panel.js"></script>
     <script src="batch.js"></script>
     <script src="sidepanel.js"></script>

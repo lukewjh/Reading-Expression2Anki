@@ -32,7 +32,8 @@
         <section id="readingPane" class="passage-pane exam-pane" aria-labelledby="passageTitle">
           <header class="pane-bar">
             <h2>Reading passage</h2>
-            <div class="pane-actions">
+            <button id="togglePassage" class="button button-light" type="button" aria-controls="passageScroll" aria-expanded="false" hidden>Show clipped passage</button>
+            <div id="passageActions" class="pane-actions">
               <button id="highlightText" class="button button-light" type="button" disabled>Highlight selection</button>
               <button id="clearHighlights" class="button button-light" type="button" hidden>Clear highlights</button>
             </div>
@@ -76,6 +77,11 @@
       </main>
 
       <footer class="exam-footer">
+        <div id="stepNavigation" class="step-navigation" hidden>
+          <button id="previousQuestion" class="button button-light" type="button">上一题</button>
+          <span id="currentQuestionLabel" aria-live="polite"></span>
+          <button id="nextQuestion" class="button button-light" type="button">下一题</button>
+        </div>
         <nav id="questionNavigation" aria-label="Jump to question"></nav>
         <button id="nextUnanswered" class="button button-light" type="button">Next unanswered</button>
       </footer>
@@ -86,7 +92,7 @@
         <h2 id="submitHeading">Submit your answers?</h2>
         <p id="submitSummary"></p>
         <div class="dialog-actions">
-          <button class="button button-light" value="continue" autofocus>Keep working</button>
+          <button class="button button-light" value="continue">Keep working</button>
           <button class="button button-primary" value="submit">Submit answers</button>
         </div>
       </form>
